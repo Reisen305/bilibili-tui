@@ -51,6 +51,13 @@ pub struct DynamicDetailPage {
 
 impl DynamicDetailPage {
     pub fn new(dynamic_id: String) -> Self {
+        #[cfg(windows)]
+        let picker = {
+            let mut p = Picker::from_fontsize((9, 21).into());
+            p.set_protocol_type(ratatui_image::picker::ProtocolType::Sixel);
+            Arc::new(p)
+        };
+        #[cfg(not(windows))]
         let picker = Arc::new(Picker::from_query_stdio().unwrap_or_else(|_| Picker::halfblocks()));
         let (image_tx, image_rx) = mpsc::channel(8);
 
